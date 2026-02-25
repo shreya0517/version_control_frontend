@@ -1,104 +1,106 @@
-import React, { useState, useEffect } from "react";
-import "./dashboard.css";
-import Navbar from "../Navbar";
-
+import React from "react";
 const Dashboard = () => {
-  const [repositories, setRepositories] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [suggestedRepositories, setSuggestedRepositories] = useState([]);
-  const [searchResults, setSearchResults] = useState([]);
-
-  useEffect(() => {
-    const userId = localStorage.getItem("userId");
-
-    const fetchRepositories = async () => {
-      try {
-        const response = await fetch(
-          `http://localhost:3002/repo/user/${userId}`
-        );
-        const data = await response.json();
-        setRepositories(data.repositories);
-      } catch (err) {
-        console.error("Error while fecthing repositories: ", err);
-      }
-    };
-
-    const fetchSuggestedRepositories = async () => {
-      try {
-        const response = await fetch(`http://localhost:3002/repo/all`);
-        const data = await response.json();
-        setSuggestedRepositories(data);
-        console.log(suggestedRepositories);
-      } catch (err) {
-        console.error("Error while fecthing repositories: ", err);
-      }
-    };
-
-    fetchRepositories();
-    fetchSuggestedRepositories();
-  }, []);
-
-  useEffect(() => {
-    if (searchQuery == "") {
-      setSearchResults(repositories);
-    } else {
-      const filteredRepo = repositories.filter((repo) =>
-        repo.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setSearchResults(filteredRepo);
-    }
-  }, [searchQuery, repositories]);
-
   return (
-    <>
-      <Navbar />
-      <section id="dashboard">
-        <aside>
-          <h3>Suggested Repositories</h3>
-          {suggestedRepositories.map((repo) => {
-            return (
-              <div key={repo._id}>
-                <h4>{repo.name}</h4>
-                <h4>{repo.description}</h4>
-              </div>
-            );
-          })}
-        </aside>
-        <main>
-          <h2>Your Repositories</h2>
-          <div id="search">
-            <input
-              type="text"
-              value={searchQuery}
-              placeholder="Search..."
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+    <section className="app-page">
+      <div className="app-hero">
+        <div>
+          <h1 className="app-section-title">Dashboard</h1>
+          <p>Track your recent work and jump back in.</p>
+        </div>
+        <div className="app-hero-side">
+          <span className="app-chip">Active sprint</span>
+          <button className="app-button">Create repository</button>
+          <button className="app-button ghost">New project</button>
+        </div>
+      </div>
+
+      <div className="app-grid three">
+        <div className="app-card">
+          <header>
+            <h3>Pull requests</h3>
+            <span className="app-badge">Last 7 days</span>
+          </header>
+          <div className="app-kpi">
+            <strong>12</strong>
+            <span className="app-muted">Open across 4 repos</span>
           </div>
-          {searchResults.map((repo) => {
-            return (
-              <div key={repo._id}>
-                <h4>{repo.name}</h4>
-                <h4>{repo.description}</h4>
+        </div>
+        <div className="app-card">
+          <header>
+            <h3>Issues</h3>
+            <span className="app-badge">Assigned</span>
+          </header>
+          <div className="app-kpi">
+            <strong>5</strong>
+            <span className="app-muted">2 need triage today</span>
+          </div>
+        </div>
+        <div className="app-card">
+          <header>
+            <h3>CI status</h3>
+            <span className="app-badge">Main branch</span>
+          </header>
+          <div className="app-kpi">
+            <strong>Green</strong>
+            <span className="app-muted">Builds passing 18 hours</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="app-grid two">
+        <div className="app-card">
+          <header>
+            <h3>Recent activity</h3>
+            <span className="app-badge">Today</span>
+          </header>
+          <div className="app-list">
+            <div className="app-list-item">
+              <div>
+                <h4>api-gateway</h4>
+                <span>Opened PR: add rate limiting</span>
               </div>
-            );
-          })}
-        </main>
-        <aside>
-          <h3>Upcoming Events</h3>
-          <ul>
-            <li>
-              <p>Tech Conference - Dec 15</p>
-            </li>
-            <li>
-              <p>Developer Meetup - Dec 25</p>
-            </li>
-            <li>
-              <p>React Summit - Jan 5</p>
-            </li>
-          </ul>
-        </aside>
-      </section>
-    </>
+              <span>2h ago</span>
+            </div>
+            <div className="app-list-item">
+              <div>
+                <h4>design-system</h4>
+                <span>Commented on issue #214</span>
+              </div>
+              <span>4h ago</span>
+            </div>
+            <div className="app-list-item">
+              <div>
+                <h4>infra</h4>
+                <span>Updated deployment secrets</span>
+              </div>
+              <span>Yesterday</span>
+            </div>
+          </div>
+        </div>
+        <div className="app-card">
+          <header>
+            <h3>Next up</h3>
+            <span className="app-badge">Plan</span>
+          </header>
+          <div className="app-list">
+            <div className="app-list-item">
+              <div>
+                <h4>Ship onboarding docs</h4>
+                <span>Review checklist with team</span>
+              </div>
+              <span>Today</span>
+            </div>
+            <div className="app-list-item">
+              <div>
+                <h4>Refactor auth flow</h4>
+                <span>Scope work for Q2</span>
+              </div>
+              <span>This week</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 };
 

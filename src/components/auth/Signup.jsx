@@ -1,148 +1,103 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { useAuth } from "../../authContext";
-import "./auth.css";
-import logo from "../../assets/github-mark-white.svg";
-import { Link } from "react-router-dom";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
-
-const validateEmail = (email) => {
-  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return re.test(email);
-};
-
-const validatePassword = (password) => {
-  return password.length >= 6;
-};
-
-const validateUsername = (username) => {
-  return username.length >= 3 && /^[a-zA-Z0-9_-]+$/.test(username);
-};
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../authContext.jsx";
 
 const Signup = () => {
-  const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { setCurrentUser } = useAuth();
+  const navigate = useNavigate();
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-  const handleSignup = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError("");
-
-    if (!username || !email || !password) {
-      setError("Please fill all fields.");
-      return;
-    }
-
-    if (!validateUsername(username)) {
-      setError("Username must be 3+ characters (letters, numbers, _, -).");
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    if (!validatePassword(password)) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
+    setIsSubmitting(true);
 
     try {
-      setLoading(true);
-
-      const res = await axios.post(`${API_URL}/signup`, {
-        email,
-        password,
-        username,
+      const response = await fetch(`${API_BASE_URL}/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
 
-      if (res.data?.token && res.data?.userId) {
-        localStorage.setItem("token", res.data.token);
-        localStorage.setItem("userId", res.data.userId);
-        setCurrentUser(res.data.userId);
+      const data = await response.json();
+      if (!response.ok || !data?.token || !data?.userId) {
+        setError(data?.message || "Unable to create account.");
+        return;
       }
-      setLoading(false);
-      window.location.href = "/";
-    } catch (err) {
-      console.error(err);
-      const msg = err?.response?.data?.message || err.message || "Signup failed";
-      setError(msg);
-      setLoading(false);
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userId", data.userId);
+      setCurrentUser(data.userId);
+      navigate("/overview");
+    } catch {
+      setError("Unable to create account right now. Try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="login-wrapper">
-      <div className="login-logo-container">
-        <img className="logo-login" src={logo} alt="Logo" />
-      </div>
+    <section className="auth-page">
+      <div className="auth-card">
+        <h1>Create your account</h1>
+        <p className="auth-subtitle">Set up your profile and start using the app.</p>
 
-      <div className="login-box-wrapper">
-        <div className="login-heading">
-          <div style={{ padding: "10px" }}>
-            <h2>Sign Up</h2>
-          </div>
-        </div>
-
-        <form className="login-box" onSubmit={handleSignup}>
-          <div>
-            <label className="label">Username</label>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label>
+            Username
             <input
-              autoComplete="off"
-              name="Username"
-              id="Username"
-              className="input"
               type="text"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="your-username"
+              required
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="label">Email address</label>
+          <label>
+            Email
             <input
-              autoComplete="off"
-              name="Email"
-              id="Email"
-              className="input"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              required
             />
-          </div>
+          </label>
 
-          <div className="div">
-            <label className="label">Password</label>
+          <label>
+            Password
             <input
-              autoComplete="off"
-              name="Password"
-              id="Password"
-              className="input"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="At least 6 characters"
+              minLength={6}
+              required
             />
-          </div>
+          </label>
 
-          {error && <div className="form-error">{error}</div>}
-          <button className="submit-btn" type="submit" disabled={loading}>
-            {loading ? "Loading..." : "Signup"}
+          {error ? <p className="auth-error">{error}</p> : null}
+
+          <button type="submit" className="auth-primary" disabled={isSubmitting}>
+            {isSubmitting ? "Creating..." : "Create account"}
           </button>
         </form>
 
-        <div className="pass-box">
-          <p>
-            Already have an account? <Link to="/auth">Login</Link>
-          </p>
-        </div>
+        <p className="auth-footer">
+          Already have an account? <Link to="/auth">Sign in</Link>
+        </p>
       </div>
-    </div>
+    </section>
   );
 };
 

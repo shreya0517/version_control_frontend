@@ -1,116 +1,89 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { useAuth } from "../../authContext";
-import "./auth.css";
-import logo from "../../assets/github-mark-white.svg";
-import { Link } from "react-router-dom";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3002";
-
-const validateEmail = (email) => {
-  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return re.test(email);
-};
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../authContext.jsx";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { setCurrentUser } = useAuth();
+  const navigate = useNavigate();
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError("");
-
-    if (!email || !password) {
-      setError("Please enter both email and password.");
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+    setIsSubmitting(true);
 
     try {
-      setLoading(true);
-
-      const res = await axios.post(`${API_URL}/login`, {
-        email,
-        password,
+      const response = await fetch(`${API_BASE_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
 
-      if (res.data?.token && res.data?.userId) {
-        localStorage.setItem("token", res.data.token);
-        localStorage.setItem("userId", res.data.userId);
-        setCurrentUser(res.data.userId);
+      const data = await response.json();
+      if (!response.ok || !data?.token || !data?.userId) {
+        setError(data?.message || "Unable to sign in. Check your credentials.");
+        return;
       }
-      setLoading(false);
 
-      window.location.href = "/";
-    } catch (err) {
-      console.error(err);
-      const msg = err?.response?.data?.message || err.message || "Login failed";
-      setError(msg);
-      setLoading(false);
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userId", data.userId);
+      setCurrentUser(data.userId);
+      navigate("/overview");
+    } catch {
+      setError("Unable to sign in right now. Try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="login-wrapper">
-      <div className="login-logo-container">
-        <img className="logo-login" src={logo} alt="Logo" />
-      </div>
+    <section className="auth-page">
+      <div className="auth-card">
+        <h1>Sign in to GitHub Clone</h1>
+        <p className="auth-subtitle">Use your account credentials to continue.</p>
 
-      <div className="login-box-wrapper">
-        <div className="login-heading">
-          <div style={{ padding: "10px" }}>
-            <h2>Sign In</h2>
-          </div>
-        </div>
-
-        <form className="login-box" onSubmit={handleLogin}>
-          <div>
-            <label className="label">Email address</label>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label>
+            Email address
             <input
-              autoComplete="off"
-              name="Email"
-              id="Email"
-              className="input"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              required
             />
-          </div>
+          </label>
 
-          <div className="div">
-            <label className="label">Password</label>
+          <label>
+            Password
             <input
-              autoComplete="off"
-              name="Password"
-              id="Password"
-              className="input"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Enter your password"
+              required
             />
-          </div>
+          </label>
 
-          {error && <div className="form-error">{error}</div>}
-          <button className="submit-btn" type="submit" disabled={loading}>
-            {loading ? "Loading..." : "Login"}
+          {error ? <p className="auth-error">{error}</p> : null}
+
+          <button type="submit" className="auth-primary" disabled={isSubmitting}>
+            {isSubmitting ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-        <div className="pass-box">
-          <p>
-            New to GitHub? <Link to="/signup">Create an account</Link>
-          </p>
-        </div>
-
+        <p className="auth-footer">
+          New here? <Link to="/signup">Create an account</Link>
+        </p>
       </div>
-    </div>
+    </section>
   );
 };
 

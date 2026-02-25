@@ -1,82 +1,71 @@
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
-import "./profile.css";
-import Navbar from "../Navbar";
-import HeatMapProfile from "./HeatMap";
-import { useAuth } from "../../authContext";
-
+import React from "react";
+import { useAuth } from "../../authContext.jsx";
 const Profile = () => {
-  const navigate = useNavigate();
-  const [userDetails, setUserDetails] = useState({ username: "username" });
-  const { setCurrentUser } = useAuth();
-
-  useEffect(() => {
-    const fetchUserDetails = async () => {
-      const userId = localStorage.getItem("userId");
-
-      if (userId) {
-        try {
-          const response = await axios.get(
-            `http://localhost:3002/userProfile/${userId}`
-          );
-          setUserDetails(response.data);
-        } catch (err) {
-          console.error("Cannot fetch user details: ", err);
-        }
-      }
-    };
-
-    fetchUserDetails();
-  }, []);
+  const { userProfile } = useAuth();
+  const username = userProfile?.username || "user";
+  const email = userProfile?.email || "No email added";
 
   return (
-    <>
-      <Navbar />
-
-      {/* Simple Navigation Tabs */}
-      <div className="profile-tabs">
-        <button className="tab active">Overview</button>
-        <button className="tab" onClick={() => navigate("/repo")}>
-          Starred Repositories
-        </button>
-      </div>
-
-      {/* Logout Button */}
-      <button
-        onClick={() => {
-          localStorage.removeItem("token");
-          localStorage.removeItem("userId");
-          setCurrentUser(null);
-          window.location.href = "/auth";
-        }}
-        style={{ position: "fixed", bottom: "50px", right: "50px" }}
-        id="logout"
-      >
-        Logout
-      </button>
-
-      <div className="profile-page-wrapper">
-        <div className="user-profile-section">
-          <div className="profile-image"></div>
-
-          <div className="name">
-            <h3>{userDetails.username}</h3>
-          </div>
-
-          <button className="follow-btn">Follow</button>
-
-          <div className="follower">
-            <p>10 Follower</p>
-            <p>3 Following</p>
-          </div>
+    <section className="app-page">
+      <div className="app-hero">
+        <div>
+          <h1 className="app-section-title">Profile</h1>
+          <p>Public bio, contact info, and contribution stats.</p>
         </div>
-
-        <div className="heat-map-section">
-          <HeatMapProfile />
+        <div className="app-hero-side">
+          <button className="app-button">Edit profile</button>
+          <button className="app-button ghost">Share profile</button>
         </div>
       </div>
-    </>
+
+      <div className="app-grid two">
+        <div className="app-card">
+          <header>
+            <h3>About</h3>
+            <span className="app-badge">Public</span>
+          </header>
+          <p>Public profile information for @{username}.</p>
+          <div className="app-list">
+            <div className="app-list-item">
+              <div>
+                <h4>Location</h4>
+                <span>Not set</span>
+              </div>
+              <span className="app-badge">Profile</span>
+            </div>
+            <div className="app-list-item">
+              <div>
+                <h4>Email</h4>
+                <span>{email}</span>
+              </div>
+              <span>Account</span>
+            </div>
+          </div>
+        </div>
+        <div className="app-card">
+          <header>
+            <h3>Contribution streak</h3>
+            <span className="app-badge">28 days</span>
+          </header>
+          <div className="app-list">
+            <div className="app-list-item">
+              <div>
+                <h4>PRs merged</h4>
+                <span>42 this quarter</span>
+              </div>
+              <span>+12%</span>
+            </div>
+            <div className="app-list-item">
+              <div>
+                <h4>Issues closed</h4>
+                <span>19 this quarter</span>
+              </div>
+              <span>+7%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 };
 
