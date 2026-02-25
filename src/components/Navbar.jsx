@@ -35,7 +35,7 @@ const Navbar = () => {
   const userInitial = username.trim().charAt(0).toUpperCase() || "U";
   const [topRepositories, setTopRepositories] = useState([]);
   const [repositoryCount, setRepositoryCount] = useState(0);
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+  const API_BASE_URL = import.meta.env.VITE_API_URL;
   const hiddenPaths = ["/auth", "/signup", "/signout"];
   const userMenuSections = [
     [

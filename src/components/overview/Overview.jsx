@@ -11,7 +11,7 @@ const Overview = () => {
   const followingCount = Array.isArray(userProfile?.followedUsers) ? userProfile.followedUsers.length : 0;
   const followerCount = Array.isArray(userProfile?.followers) ? userProfile.followers.length : 0;
   const [repositories, setRepositories] = useState([]);
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+  const API_BASE_URL = import.meta.env.VITE_API_URL;
 
   const today = new Date();
   const currentYear = today.getFullYear();

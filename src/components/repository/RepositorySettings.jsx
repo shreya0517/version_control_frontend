@@ -10,7 +10,7 @@ import {
 } from "@primer/octicons-react";
 import { useAuth } from "../../authContext.jsx";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const RepositorySettings = () => {
   const { repoId } = useParams();
